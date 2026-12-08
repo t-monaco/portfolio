@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { tomas } from "../assets";
 import { profile, stack } from "../constants";
 import { HEATMAP_COLS, useHeatmap } from "../hooks/useHeatmap";
+import { useHoloTilt } from "../hooks/useHoloTilt";
 import { card, cardShell, sectionWrap } from "./classes";
 
 // Mobile: 2-col grid with auto rows. "cell" spans both columns, "half" one.
@@ -130,10 +131,23 @@ function DroneCard() {
     );
 }
 
+// Holo "rare card" foil: three colour bands from the palette, slid by --hx/--hy.
+const HOLO_FOIL =
+    "repeating-linear-gradient(115deg, rgba(196,245,66,0) 0px, rgba(196,245,66,0.35) 14px, rgba(255,77,46,0.3) 28px, rgba(125,211,252,0.35) 42px, rgba(196,245,66,0) 56px)";
+
 function HumanCard() {
+    const { ref, needsPermission, enableTilt } = useHoloTilt();
+
     return (
         <div
+            ref={ref}
             className={`${cardShell} ${half} relative flex flex-col justify-end overflow-hidden bg-panel hover:border-acid md:col-span-3 md:row-span-3`}
+            style={{
+                transform:
+                    "perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))",
+                transition: "transform 0.15s ease-out, border-color 0.3s",
+                willChange: "transform",
+            }}
         >
             <img
                 src={tomas}
@@ -158,6 +172,36 @@ function HumanCard() {
                     human<span className="text-acid">.</span>
                 </div>
             </div>
+            {/* Holo foil + glare, driven by useHoloTilt */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                    mixBlendMode: "color-dodge",
+                    opacity: "var(--ho, 0.2)",
+                    background: HOLO_FOIL,
+                    backgroundSize: "300% 300%",
+                    backgroundPosition: "var(--hx, 50%) var(--hy, 50%)",
+                }}
+            />
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                    mixBlendMode: "overlay",
+                    background:
+                        "radial-gradient(circle at var(--hx, 50%) var(--hy, 50%), rgba(255,255,255,0.45), rgba(255,255,255,0) 55%)",
+                }}
+            />
+            {needsPermission && (
+                <button
+                    type="button"
+                    onClick={enableTilt}
+                    className="absolute right-3.5 top-3.5 rounded-full border border-line-2 bg-ink/80 px-2.5 py-1 font-mono text-[10px] tracking-[0.08em] text-paper"
+                >
+                    tap to tilt
+                </button>
+            )}
         </div>
     );
 }
